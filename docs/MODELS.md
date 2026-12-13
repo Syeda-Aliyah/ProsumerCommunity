@@ -1,4 +1,4 @@
-# Member A: Mathematical models (prosumer and PV blocks)
+# Task A: Mathematical models (prosumer and PV blocks)
 
 Time step Δt = 1 h, so power [kW] and energy per step [kWh] are numerically equal. Index i = prosumer, t = hour.
 
@@ -35,6 +35,6 @@ from prosumer import build_community
 members, prices = build_community(n_prosumers=100, n_steps=24, seed=42)
 for t in range(24):
     balances = [p.self_balance(t) for p in members]   # Balance objects
-    # b.surplus / b.deficit / b.net -> Member B builds Offer(prosumer_id, side, qty_kWh, price)
+    # b.surplus / b.deficit / b.net -> Task B builds Offer(prosumer_id, side, qty_kWh, price)
     # prices["retail"][t], prices["feed_in"][t] -> price bounds
 ```
