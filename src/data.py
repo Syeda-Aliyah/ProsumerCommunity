@@ -1,4 +1,4 @@
-"""Member A - input data: PV generation, load profiles and price forecast.
+"""Task A - input data: PV generation, load profiles and price forecast.
 
 All profiles are hourly (1 step = 1 h, energy in kWh per step) and synthetic,
 generated from simple parametric models + random noise (numpy only).

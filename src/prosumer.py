@@ -1,4 +1,4 @@
-"""Member A - Prosumer model with optional battery and self-balancing."""
+"""Task A - Prosumer model with optional battery and self-balancing."""
 from dataclasses import dataclass
 import numpy as np
 from data import generate_community_data
