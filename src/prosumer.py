@@ -47,13 +47,22 @@ class Balance:
         """>0 seller, <0 buyer."""
         return self.surplus - self.deficit
 
+    @property
+    def power(self):
+        """Course (L2) sign convention: P = Pc - Pg - Ps (>0 withdrawal from grid)."""
+        return self.deficit - self.surplus
+
 
 class Prosumer:
-    def __init__(self, pid, pv, load, battery=None):
+    def __init__(self, pid, pv, load, battery=None, bus=0, circle=0, mu=0.5, phi=0.5):
+        """bus: network node (neighborhood circle); circle: social circle id;
+        mu: attitude toward economic benefit, phi: attitude toward comfort (L2 attitude A = [mu, phi], in [0, 1])."""
         self.id = pid
         self.pv = np.asarray(pv, float)
         self.load = np.asarray(load, float)
         self.battery = battery
+        self.bus, self.circle = bus, circle
+        self.mu, self.phi = mu, phi
         self.history = []
 
     def self_balance(self, t):
@@ -74,16 +83,23 @@ class Prosumer:
         return b
 
 
-def build_community(n_prosumers=100, n_steps=24, pv_share=0.7, battery_share=0.3, seed=42):
-    """Returns (list[Prosumer], prices dict). Batteries only go to PV owners."""
+def build_community(n_prosumers=100, n_steps=24, pv_share=0.7, battery_share=0.3, seed=42,
+                    n_buses=33, n_circles=5):
+    """Returns (list[Prosumer], prices dict). Batteries only go to PV owners.
+    Each prosumer gets a load bus (2..n_buses, bus 1 = substation, IEEE 33-bus style),
+    a social circle (0..n_circles-1) and an attitude (mu, phi) ~ U(0, 1)."""
     pv, load, prices = generate_community_data(n_prosumers, n_steps, pv_share, seed)
     rng = np.random.default_rng(seed + 1)
+    soc_rng = np.random.default_rng(seed + 2)   # separate stream: PV/load/batteries unchanged
     members = []
     for i in range(n_prosumers):
         bat = None
         if pv[i].any() and rng.random() < battery_share:
             bat = Battery(capacity=float(rng.choice([5.0, 10.0, 13.5])))
-        members.append(Prosumer(i, pv[i], load[i], bat))
+        members.append(Prosumer(i, pv[i], load[i], bat,
+                                bus=int(soc_rng.integers(2, n_buses + 1)),
+                                circle=int(soc_rng.integers(0, n_circles)),
+                                mu=float(soc_rng.random()), phi=float(soc_rng.random())))
     return members, prices
 
 

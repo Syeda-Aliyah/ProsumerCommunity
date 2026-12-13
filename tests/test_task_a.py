@@ -50,3 +50,15 @@ def test_battery_reduces_deficit():
     a = Prosumer(0, pv, load).self_balance(0)
     b = Prosumer(1, pv, load, Battery()).self_balance(0)
     assert b.deficit < a.deficit
+
+
+def test_bus_circle_attitude():
+    members, _ = build_community(100, 24, seed=5, n_buses=33, n_circles=5)
+    assert all(2 <= p.bus <= 33 and 0 <= p.circle < 5 for p in members)
+    assert all(0 <= p.mu <= 1 and 0 <= p.phi <= 1 for p in members)
+    assert len({p.circle for p in members}) == 5
+
+
+def test_course_sign_convention():
+    b = Prosumer(0, np.array([0.0]), np.array([2.0])).self_balance(0)
+    assert b.power == 2.0 == -b.net   # P = Pc - Pg - Ps > 0 means withdrawal

@@ -29,12 +29,21 @@ with 0 ≤ P_ch, P_dis ≤ P_max, SoC_min ≤ SoC ≤ 1, η_c = η_d = 0.95, C �
 
 Energy balance per step: P_pv + P_dis + B = L + P_ch + S (checked in the unit tests).
 
-## Interface for other members
+## Course notation and sign convention (L2)
+Following the course: P_n(t) = Pc(t) − Pg(t) − Ps(t), with Pc = consumption (load), Pg = PV generation and Ps = storage output (discharge − charge). P > 0 means a withdrawal from the grid (buyer) and P < 0 an injection (seller). In the code, `Balance.power` follows this convention, and `Balance.net = −power` is used for offers.
+
+## Prosumer agent attributes (L2)
+- Attitude A_n = [μ_n, φ_n] ∈ [0,1]²: μ is the attitude toward economic benefit, φ the attitude toward comfort. Drawn from U(0,1) and meant to drive the quotation strategy in Task B.
+- Bus (neighborhood circle): the network node, from 2 to 33 (IEEE 33-bus style, bus 1 = substation). Bilateral step 1 trades between prosumers at the same bus.
+- Social circle: one of 5 groups. Bilateral step 2 trades within the social circle; what is left goes to the load aggregator.
+
+## Interface for other tasks
 ```python
 from prosumer import build_community
 members, prices = build_community(n_prosumers=100, n_steps=24, seed=42)
 for t in range(24):
     balances = [p.self_balance(t) for p in members]   # Balance objects
     # b.surplus / b.deficit / b.net -> Task B builds Offer(prosumer_id, side, qty_kWh, price)
+    # p.bus, p.circle, p.mu, p.phi -> trading order and quotations
     # prices["retail"][t], prices["feed_in"][t] -> price bounds
 ```
