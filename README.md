@@ -66,16 +66,7 @@ A high `mu` is a greedy seller and a high `phi` is a buyer willing to pay more. 
 
 **Tests (`tests/test_task_b.py`).** Five checks run on the full 24 hours: energy is conserved in every hour (sold = bought, nothing disappears), all prices stay within [feed-in, retail], no prosumer trades with itself, bilateral trades only happen inside a bus or circle, and every trade price lies between the seller's ask and the buyer's bid.
 
-**Results and discussion.** The notebook shows the flow for one hour, what happens to leftovers, and the whole day.
-
-| Market | Energy (kWh) | Average price (EUR/kWh) |
-|---|---|---|
-| Bilateral, same bus | 37.5 | 0.161 (all bilateral) |
-| Bilateral, same circle | 40.3 | |
-| Local market | 7.9 | 0.140 |
-| Grid | 982.5 sold, 613.9 bought | 0.080 export, 0.256 import |
-
-Peer-to-peer trades are cheaper for buyers than the retail price and better paid for sellers than the feed-in tariff. Even so, only 12.3% of the community's demand is covered peer-to-peer. Task A found that at most about 96 kWh could be matched within the same hour, and trading reaches about 86 kWh of that. The rest is lost to price disagreement, not to the algorithm, so the real limit is the mismatch between PV and demand. More storage, adaptive prices, or regulator incentives (Task D) are the ways to increase it.
+**Main finding (baseline, without regulator).** Peer-to-peer trading accounts for only about 12% of the community's demand, largely because PV peaks at midday while demand peaks in the evening and at night. Trades are priced between the feed-in tariff and the retail price, so both sides gain compared with using the grid. Storage, adaptive prices or regulator incentives (Task D) are the ways to increase this share. Full numbers are in `notebooks/task_b_analysis.ipynb`.
 
 ## Interface for the other tasks
 
