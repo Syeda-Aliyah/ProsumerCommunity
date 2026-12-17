@@ -79,7 +79,7 @@ def match_group(sellers, buyers, seller_remaining, buyer_remaining, step, transa
         # Calculate the tradable quantity
         quantity = min(seller_remaining[seller.prosumer_id], buyer_remaining[buyer.prosumer_id])
 
-        if quantity <= 0:
+        if quantity <= 1e-9:
             break
 
         # Negotiated price: midpoint
@@ -177,4 +177,4 @@ if __name__ == "__main__":
     print(f"Hour {t}: {len(tx)} bilateral trades, {sum(x.qty_kWh for x in tx):.2f} kWh")
     print(f"Left for the local market: {sum(s.qty_kWh for s in rem_sellers):.1f} kWh surplus, "
         f"{sum(b.qty_kWh for b in rem_buyers):.2f} kWh deficit")
-
+    
